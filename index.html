@@ -136,6 +136,12 @@ select{text-align:left}
     if(!/^https?:\/\//i.test(c)){if(/^(www\.)?(ro\.pro|roblox\.com)(\/|$)/i.test(c))c="https://"+c;else return null}
     try{var u=new URL(c);return(u.protocol==="https:"||u.protocol==="http:")?u.href:null}catch(e){return null}
   }
+  function normCode(code){
+    var c=(code||"").trim();if(!c)return "";
+    var l=linkOf(c);
+    if(l){try{var u=new URL(l);u.hash="";return(u.host+u.pathname.replace(/\/+$/,"")+u.search).toLowerCase()}catch(e){}}
+    return c.toLowerCase();
+  }
   function fmt(ms){
     var t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60,p=function(n){return n<10?"0"+n:""+n};
     return h?h+":"+p(m)+":"+p(s):m+":"+p(s);
@@ -210,6 +216,11 @@ select{text-align:left}
     var day=parseInt($("fDay").value,10);
     if(!day||day<1){$("formMsg").textContent="Enter the current day number (1 or higher).";return}
     var phase=$("fPhase").value,len=phase==="day"?set.D:set.N,t0=Date.now()-parseFloat($("fPos").value)*len;
+    var codeRaw=$("fCode").value.trim(),key=normCode(codeRaw);
+    if(key){
+      var dup=servers.filter(function(x){return x.id!==editing&&normCode(x.code)===key})[0];
+      if(dup){$("formMsg").textContent="That server is already in your list as \""+dup.name+"\". Use Resync on its card to update it instead.";return}
+    }
     var rec={id:editing||("s"+Date.now()),name:$("fName").value.trim()||"Server "+(servers.length+1),code:$("fCode").value.trim(),day:day,phase:phase,t0:t0};
     if(editing){servers=servers.map(function(s){return s.id===editing?rec:s})}else{servers.push(rec)}
     delete prev[rec.id];prev[rec.id]=undefined;
