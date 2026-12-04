@@ -62,6 +62,8 @@ h1{font-family:var(--px);font-weight:700;font-size:clamp(34px,6vw,64px);margin:6
 .strip .d{background:#8ff0ff}.strip .n{background:#5d6fe0}
 .strip b{position:absolute;top:-3px;width:4px;height:14px;background:#fff;box-shadow:0 0 0 1px #000}
 .chip{display:inline-block;background:#050b14cc;color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border:1px solid #ffffff40}
+.join{display:block;text-align:center;text-decoration:none;background:var(--gold);color:#1b1300;font-weight:700;letter-spacing:.06em;font-size:14px;padding:10px;margin-top:10px;border:2px solid #1b1300}
+.join:hover{background:#fff}
 .acts{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
 .empty{grid-column:1/-1;text-align:center;border:2px dashed var(--edge);padding:46px 12px;color:var(--dim)}
 .two{max-width:640px}
@@ -105,7 +107,7 @@ select{text-align:left}
     <section class="panel">
       <h2 id="formTitle">ADD A SERVER</h2>
       <div class="f"><span>Server name</span><input id="fName" placeholder="Server 1" style="text-align:left"></div>
-      <div class="f"><span>Server ID or invite link<small>Optional</small></span><input id="fCode" style="text-align:left"></div>
+      <div class="f"><span>Invite link or server ID<small>Links become a Join button</small></span><input id="fCode" style="text-align:left"></div>
       <div class="f"><span>Current day number</span><input id="fDay" type="number" min="1" placeholder="12"></div>
       <div class="f"><span>Current phase</span><select id="fPhase"><option value="day">Day</option><option value="night">Night</option></select></div>
       <div class="f"><span>How far into it?</span><select id="fPos"><option value="0">Phase just started</option><option value="0.5">About halfway</option></select></div>
@@ -129,6 +131,11 @@ select{text-align:left}
   }
   function save(){try{localStorage.setItem("mw_servers",JSON.stringify(servers));localStorage.setItem("mw_set",JSON.stringify(set))}catch(e){}}
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function linkOf(code){
+    var c=(code||"").trim();if(!c)return null;
+    if(!/^https?:\/\//i.test(c)){if(/^(www\.)?(ro\.pro|roblox\.com)(\/|$)/i.test(c))c="https://"+c;else return null}
+    try{var u=new URL(c);return(u.protocol==="https:"||u.protocol==="http:")?u.href:null}catch(e){return null}
+  }
   function fmt(ms){
     var t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60,p=function(n){return n<10?"0"+n:""+n};
     return h?h+":"+p(m)+":"+p(s):m+":"+p(s);
@@ -178,12 +185,12 @@ select{text-align:left}
       var big=c.here?"MERCHANT":fmt(c.wait);
       var sub=c.here?"Night "+c.day+" ends in "+fmt(c.left):(st==="soon"?"Spawning soon":"until Merchant night");
       html+='<div class="card '+st+'">'+(st==="here"?'<span class="flag">MERCHANT</span>':st==="soon"?'<span class="flag">SOON</span>':'')+
-        '<div class="face '+(c.here?"here":c.phase)+'"><div><div class="nm">'+esc(s.name)+'</div>'+(s.code?'<div class="code">'+esc(s.code)+'</div>':'')+
+        '<div class="face '+(c.here?"here":c.phase)+'"><div><div class="nm">'+esc(s.name)+'</div>'+(s.code&&!linkOf(s.code)?'<div class="code">'+esc(s.code)+'</div>':'')+
         '<div class="big">'+big+'</div><div class="sub">'+sub+'</div>'+
         '<div class="strip"><i class="d" style="width:'+dW+'%"></i><i class="n" style="width:'+(100-dW)+'%"></i><b style="left:calc('+mark+'% - 2px)"></b></div></div>'+
-        '<div><span class="chip">'+(c.phase==="day"?"DAY ":"NIGHT ")+c.day+' · '+fmt(c.left)+' LEFT</span>'+
+        '<div>'+(linkOf(s.code)?'<a class="join" href="'+esc(linkOf(s.code))+'" target="_blank" rel="noopener noreferrer">JOIN SERVER</a>':'')+'<span class="chip" style="margin-top:10px">'+(c.phase==="day"?"DAY ":"NIGHT ")+c.day+' · '+fmt(c.left)+' LEFT</span>'+
         '<div class="acts"><button class="btn sm" type="button" data-a="edit" data-id="'+s.id+'">RESYNC</button>'+
-        (s.code?'<button class="btn sm" type="button" data-a="copy" data-id="'+s.id+'">COPY ID</button>':'')+
+        (s.code&&!linkOf(s.code)?'<button class="btn sm" type="button" data-a="copy" data-id="'+s.id+'">COPY ID</button>':'')+
         '<button class="btn sm" type="button" data-a="del" data-id="'+s.id+'">DELETE</button></div></div></div></div>';
     });
     if(alerted)beep();
