@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merchant Watch · TBOD²</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏮</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#130f1f; --panel:#1c162d; --line:#33294d; --bone:#ece6d3; --dim:#9d93b8;
+  --lantern:#ffb23e; --day:#8fd6c9; --night:#5b4bb5; --alert:#ff6b5a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--bone);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(900px 420px at 85% -10%,#2a1f4d 0,transparent 70%),var(--ink)}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 80px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+h1{margin:0;font-size:clamp(34px,6vw,58px);line-height:.95;font-weight:800;letter-spacing:-.03em}
+h1 small{display:block;font-size:15px;font-weight:400;letter-spacing:0;color:var(--dim);margin-top:10px}
+.tools{display:flex;gap:8px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--bone);padding:9px 14px}
+button:hover{border-color:var(--lantern)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--lantern);outline-offset:2px}
+.primary{background:var(--lantern);color:#2a1a00;border-color:var(--lantern);font-weight:600}
+.primary:hover{background:#ffc566}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:22px}
+.panel h2{margin:0 0 14px;font-size:18px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--dim)}
+input,select{width:100%;margin-top:5px;font:inherit;color:var(--bone);background:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 10px}
+.actions{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.hint{font-size:13px;color:var(--dim);margin:10px 0 0}
+#settings{display:none}
+#settings.open{display:block}
+.row{display:grid;grid-template-columns:1.2fr 1fr auto;gap:18px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px}
+.row.here{border-color:var(--lantern);box-shadow:0 0 0 1px var(--lantern),0 0 32px #ffb23e33}
+.row.soon{border-color:var(--alert)}
+.name{font-size:20px;font-weight:600;margin:0 0 3px}
+.code{font-size:13px;color:var(--dim);word-break:break-all}
+.pill{display:inline-block;font-size:13px;padding:3px 10px;border-radius:99px;margin-top:8px}
+.pill.day{background:#8fd6c91f;color:var(--day)}
+.pill.night{background:#5b4bb540;color:#c6bcff}
+.time{font-size:clamp(34px,5vw,46px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+.time.here{color:var(--lantern)}
+.time.soon{color:var(--alert)}
+.cap{font-size:13px;color:var(--dim);margin-top:6px}
+.strip{display:flex;height:8px;border-radius:99px;overflow:hidden;margin-top:12px;position:relative}
+.strip i{display:block;height:100%}
+.strip .d{background:var(--day)}
+.strip .n{background:var(--night)}
+.strip b{position:absolute;top:-3px;width:3px;height:14px;background:var(--bone);border-radius:2px}
+.side{display:flex;flex-direction:column;gap:6px}
+.side button{padding:6px 12px;font-size:13px}
+.empty{text-align:center;color:var(--dim);padding:42px 10px;border:1px dashed var(--line);border-radius:16px}
+@media(max-width:680px){.row{grid-template-columns:1fr}.side{flex-direction:row}}
+@media(prefers-reduced-motion:no-preference){.row.here{animation:glow 2.4s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 0 1px var(--lantern),0 0 44px #ffb23e55}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Merchant Watch<small>Your private server timers for TBOD². The Merchant visits every even-numbered night.</small></h1>
+    <div class="tools">
+      <button id="soundBtn" type="button"></button>
+      <button id="setBtn" type="button">Timer settings</button>
+    </div>
+  </header>
+
+  <section class="panel" id="settings">
+    <h2>Timer settings</h2>
+    <div class="grid">
+      <label>Day length (ms)<input id="sD" type="number" min="1000"></label>
+      <label>Night length (ms)<input id="sN" type="number" min="1000"></label>
+      <label>Spawning soon (seconds before)<input id="sS" type="number" min="0"></label>
+    </div>
+    <div class="actions">
+      <button class="primary" id="saveSet" type="button">Save settings</button>
+      <button id="resetSet" type="button">Reset to defaults</button>
+    </div>
+    <p class="hint">Defaults match the community tracker: 366,015 ms for both day and night (about 6 min 6 sec).</p>
+  </section>
+
+  <section class="panel">
+    <h2 id="formTitle">Add a server</h2>
+    <div class="grid">
+      <label>Server name<input id="fName" placeholder="Server 1"></label>
+      <label>Server ID or invite link (optional)<input id="fCode" placeholder="Paste here"></label>
+      <label>Current day number<input id="fDay" type="number" min="1" placeholder="12"></label>
+      <label>Current phase<select id="fPhase"><option value="day">Day</option><option value="night">Night</option></select></label>
+      <label>How far into it?<select id="fPos"><option value="0">Phase just started</option><option value="0.5">About halfway</option></select></label>
+    </div>
+    <div class="actions">
+      <button class="primary" id="saveBtn" type="button">Add server</button>
+      <button id="cancelBtn" type="button" hidden>Cancel edit</button>
+    </div>
+    <p class="hint" id="formMsg">Set the timer at the moment you see the phase change, so it stays accurate.</p>
+  </section>
+
+  <div id="list"></div>
+</div>
+
+<script>
+(function(){
+  var DEF={D:366015,N:366015,soon:90,sound:true};
+  var servers=[],set=Object.assign({},DEF),editing=null,prev={},audio=null;
+  var $=function(id){return document.getElementById(id)};
+
+  function load(){
+    try{servers=JSON.parse(localStorage.getItem("mw_servers")||"[]")}catch(e){servers=[]}
+    try{set=Object.assign({},DEF,JSON.parse(localStorage.getItem("mw_set")||"{}"))}catch(e){set=Object.assign({},DEF)}
+  }
+  function save(){
+    try{localStorage.setItem("mw_servers",JSON.stringify(servers));localStorage.setItem("mw_set",JSON.stringify(set))}catch(e){}
+  }
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function fmt(ms){
+    var t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;
+    var p=function(n){return n<10?"0"+n:""+n};
+    return h?h+":"+p(m)+":"+p(s):m+":"+p(s);
+  }
+
+  function calc(s,now){
+    var D=set.D,N=set.N,C=D+N;
+    var S=s.phase==="day"?s.t0:s.t0-D;
+    var e=now-S,cyc=Math.floor(e/C),day=s.day+cyc,r=e-cyc*C,phase,left,len;
+    if(r<D){phase="day";left=D-r;len=D}else{phase="night";left=C-r;len=N}
+    var here=phase==="night"&&day%2===0,wait=0,n;
+    if(!here){
+      n=phase==="day"?(day%2===0?day:day+1):day+1;
+      wait=S+(n-s.day)*C+D-now;
+    }
+    return{day:day,phase:phase,left:left,here:here,wait:wait,pos:phase==="day"?r/D:(r-D)/N};
+  }
+
+  function beep(){
+    if(!set.sound)return;
+    try{
+      audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+      [660,880].forEach(function(f,i){
+        var o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.18;
+        o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);
+        o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.17);
+      });
+    }catch(e){}
+  }
+
+  function render(){
+    var now=Date.now(),soonMs=set.soon*1000;
+    var items=servers.map(function(s){var c=calc(s,now);return{s:s,c:c}});
+    items.sort(function(a,b){
+      if(a.c.here!==b.c.here)return a.c.here?-1:1;
+      return a.c.wait-b.c.wait;
+    });
+    if(!items.length){
+      $("list").innerHTML='<div class="empty">No servers yet. Add one above to start its timer.</div>';return;
+    }
+    var html="",dW=set.D/(set.D+set.N)*100;
+    items.forEach(function(x){
+      var s=x.s,c=x.c,state=c.here?"here":(c.wait<=soonMs?"soon":""),big,cap;
+      if(c.here){big="Merchant here";cap="Night "+c.day+" ends in "+fmt(c.left)}
+      else{big=fmt(c.wait);cap=state==="soon"?"Merchant spawning soon":"until the Merchant night"}
+      var bigTxt=c.here?'<div class="time here" style="font-size:30px">'+big+'</div>':'<div class="time '+state+'">'+big+'</div>';
+      var mark=(c.phase==="day"?c.pos*dW:dW+c.pos*(100-dW));
+      var key=s.id;
+      if(state&&prev[key]!==state)beep();
+      prev[key]=state;
+      html+='<div class="row '+state+'">'+
+        '<div><p class="name">'+esc(s.name)+'</p>'+(s.code?'<div class="code">'+esc(s.code)+'</div>':'')+
+        '<span class="pill '+c.phase+'">'+(c.phase==="day"?"Day ":"Night ")+c.day+' · '+fmt(c.left)+' left</span></div>'+
+        '<div>'+bigTxt+'<div class="cap">'+cap+'</div>'+
+        '<div class="strip"><i class="d" style="width:'+dW+'%"></i><i class="n" style="width:'+(100-dW)+'%"></i><b style="left:calc('+mark+'% - 1px)"></b></div></div>'+
+        '<div class="side"><button type="button" data-a="edit" data-id="'+s.id+'">Resync</button>'+
+        (s.code?'<button type="button" data-a="copy" data-id="'+s.id+'">Copy ID</button>':'')+
+        '<button type="button" data-a="del" data-id="'+s.id+'">Delete</button></div></div>';
+    });
+    $("list").innerHTML=html;
+  }
+
+  function resetForm(){
+    editing=null;
+    ["fName","fCode","fDay"].forEach(function(i){$(i).value=""});
+    $("fPhase").value="day";$("fPos").value="0";
+    $("formTitle").textContent="Add a server";$("saveBtn").textContent="Add server";$("cancelBtn").hidden=true;
+  }
+
+  $("saveBtn").onclick=function(){
+    var day=parseInt($("fDay").value,10);
+    if(!day||day<1){$("formMsg").textContent="Enter the current day number (1 or higher).";return}
+    var phase=$("fPhase").value,len=phase==="day"?set.D:set.N;
+    var t0=Date.now()-parseFloat($("fPos").value)*len;
+    var name=$("fName").value.trim()||"Server "+(servers.length+1);
+    var rec={id:editing||("s"+Date.now()),name:name,code:$("fCode").value.trim(),day:day,phase:phase,t0:t0};
+    if(editing){servers=servers.map(function(s){return s.id===editing?rec:s})}else{servers.push(rec)}
+    save();resetForm();$("formMsg").textContent="Saved. Timers run from the moment you pressed the button.";render();
+  };
+  $("cancelBtn").onclick=resetForm;
+
+  $("list").onclick=function(e){
+    var b=e.target.closest("button");if(!b)return;
+    var id=b.dataset.id,s=servers.filter(function(x){return x.id===id})[0];if(!s)return;
+    if(b.dataset.a==="del"){servers=servers.filter(function(x){return x.id!==id});delete prev[id];save();render()}
+    if(b.dataset.a==="copy"){try{navigator.clipboard.writeText(s.code);b.textContent="Copied"}catch(err){}}
+    if(b.dataset.a==="edit"){
+      var c=calc(s,Date.now());editing=id;
+      $("fName").value=s.name;$("fCode").value=s.code;$("fDay").value=c.day;$("fPhase").value=c.phase;$("fPos").value="0";
+      $("formTitle").textContent="Resync "+s.name;$("saveBtn").textContent="Save timing";$("cancelBtn").hidden=false;
+      $("formMsg").textContent="Day and phase are filled in from the current timer. Fix them to match the game, then save.";
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+  };
+
+  function soundLabel(){$("soundBtn").textContent=set.sound?"Sound on":"Sound off"}
+  $("soundBtn").onclick=function(){set.sound=!set.sound;save();soundLabel();if(set.sound)beep()};
+  $("setBtn").onclick=function(){
+    $("sD").value=set.D;$("sN").value=set.N;$("sS").value=set.soon;$("settings").classList.toggle("open");
+  };
+  $("saveSet").onclick=function(){
+    set.D=Math.max(1000,parseInt($("sD").value,10)||DEF.D);
+    set.N=Math.max(1000,parseInt($("sN").value,10)||DEF.N);
+    set.soon=Math.max(0,parseInt($("sS").value,10)||0);
+    save();$("settings").classList.remove("open");render();
+  };
+  $("resetSet").onclick=function(){
+    var snd=set.sound;set=Object.assign({},DEF,{sound:snd});
+    $("sD").value=set.D;$("sN").value=set.N;$("sS").value=set.soon;save();render();
+  };
+
+  load();soundLabel();render();
+  setInterval(render,500);
+})();
+</script>
+</body>
+</html>
